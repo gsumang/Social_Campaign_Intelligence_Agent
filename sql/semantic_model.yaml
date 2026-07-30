@@ -1,0 +1,238 @@
+name: LIONSGATE_CAMPAIGN_SEMANTIC_VIEW
+description: >
+  Analyze Lionsgate movie and series marketing campaigns across Meta, Snapchat, Reddit, TikTok, X platforms.
+  Query spend, ROAS, audience performance, and budget optimization.
+
+tables:
+  - name: campaign_facts
+    base_table:
+      database: SUMAN_LIONSGATE_CAMPAIGNS_DB
+      schema: CAMPAIGN_ANALYTICS
+      table: VW_CAMPAIGN_FACTS
+    dimensions:
+      - name: account_name
+        expr: ACCOUNT_NAME
+        description: "Lionsgate title or property name (e.g. John Wick 5, Saw XI, Ballerina)"
+        synonyms:
+          - title
+          - movie
+          - property
+          - account
+      - name: title_type
+        expr: TITLE_TYPE
+        description: "Content type - MOVIE or SERIES"
+      - name: genre
+        expr: GENRE
+        description: "Genre of the title (e.g. Action/Thriller, Horror, Sci-Fi)"
+      - name: release_date
+        expr: RELEASE_DATE
+        description: Theatrical or streaming release date
+      - name: campaign_name
+        expr: CAMPAIGN_NAME
+        description: Full campaign name
+        synonyms:
+          - campaign
+          - ad campaign
+      - name: platform
+        expr: PLATFORM
+        description: "Ad platform - META, SNAPCHAT, REDDIT, TIKTOK, or X"
+        synonyms:
+          - channel
+          - ad platform
+          - network
+      - name: objective
+        expr: OBJECTIVE
+        description: "Campaign objective - AWARENESS, CONSIDERATION, CONVERSIONS, or VIDEO_VIEWS"
+        synonyms:
+          - goal
+          - campaign type
+      - name: campaign_status
+        expr: CAMPAIGN_STATUS
+        description: "Campaign status - ACTIVE, PAUSED, or COMPLETED"
+        synonyms:
+          - status
+      - name: target_audience
+        expr: TARGET_AUDIENCE
+        description: Target audience description
+      - name: bid_strategy
+        expr: BID_STRATEGY
+        description: Bidding strategy used
+      - name: metric_date
+        expr: METRIC_DATE
+        description: Date of the metric
+        synonyms:
+          - date
+          - day
+    measures:
+      - name: total_marketing_budget
+        expr: TOTAL_MARKETING_BUDGET
+        description: Total allocated marketing budget in USD for the title
+        default_aggregation: max
+      - name: campaign_budget
+        expr: TOTAL_BUDGET
+        description: Total campaign budget in USD
+        default_aggregation: max
+      - name: spend
+        expr: SPEND
+        description: Daily ad spend in USD
+        default_aggregation: sum
+        synonyms:
+          - cost
+          - ad spend
+          - investment
+      - name: impressions
+        expr: IMPRESSIONS
+        description: Number of ad impressions served
+        default_aggregation: sum
+        synonyms:
+          - views
+      - name: clicks
+        expr: CLICKS
+        description: Number of clicks on ads
+        default_aggregation: sum
+      - name: conversions
+        expr: CONVERSIONS
+        description: Number of conversions (ticket purchases, sign-ups)
+        default_aggregation: sum
+        synonyms:
+          - ticket sales
+          - purchases
+      - name: revenue
+        expr: REVENUE
+        description: Revenue attributed to ads in USD
+        default_aggregation: sum
+        synonyms:
+          - income
+          - sales
+      - name: video_views
+        expr: VIDEO_VIEWS
+        description: Number of video views
+        default_aggregation: sum
+      - name: video_completions
+        expr: VIDEO_COMPLETIONS
+        description: Number of completed video views
+        default_aggregation: sum
+      - name: engagements
+        expr: ENGAGEMENTS
+        description: Total engagements (likes, shares, comments)
+        default_aggregation: sum
+      - name: reach
+        expr: REACH
+        description: Unique users reached
+        default_aggregation: sum
+      - name: roas
+        expr: REVENUE / NULLIF(SPEND, 0)
+        description: Return on ad spend (revenue divided by spend)
+        default_aggregation: avg
+        synonyms:
+          - return on ad spend
+          - roi
+      - name: ctr
+        expr: CLICKS / NULLIF(IMPRESSIONS, 0)
+        description: Click-through rate (clicks divided by impressions)
+        default_aggregation: avg
+        synonyms:
+          - click through rate
+          - click rate
+      - name: cpc
+        expr: SPEND / NULLIF(CLICKS, 0)
+        description: Cost per click in USD
+        default_aggregation: avg
+        synonyms:
+          - cost per click
+      - name: cpm
+        expr: (SPEND * 1000) / NULLIF(IMPRESSIONS, 0)
+        description: Cost per 1000 impressions in USD
+        default_aggregation: avg
+        synonyms:
+          - cost per mille
+      - name: conversion_rate
+        expr: CONVERSIONS / NULLIF(CLICKS, 0)
+        description: Conversion rate (conversions divided by clicks)
+        default_aggregation: avg
+
+  - name: audience_facts
+    base_table:
+      database: SUMAN_LIONSGATE_CAMPAIGNS_DB
+      schema: CAMPAIGN_ANALYTICS
+      table: VW_AUDIENCE_FACTS
+    dimensions:
+      - name: audience_account_name
+        expr: ACCOUNT_NAME
+        description: Lionsgate title for audience data
+      - name: audience_campaign_name
+        expr: CAMPAIGN_NAME
+        description: Campaign name for audience data
+      - name: audience_platform
+        expr: PLATFORM
+        description: Platform for audience data
+      - name: segment_type
+        expr: SEGMENT_TYPE
+        description: "Audience segment category - AGE, GENDER, INTEREST, GEO, or DEVICE"
+        synonyms:
+          - audience type
+          - demographic type
+      - name: segment_value
+        expr: SEGMENT_VALUE
+        description: "Audience segment value (e.g. 18-24, Male, Action Movies, US - West, Mobile)"
+        synonyms:
+          - audience
+          - segment
+          - demographic
+    measures:
+      - name: segment_impressions
+        expr: IMPRESSIONS
+        description: Impressions for this audience segment
+        default_aggregation: sum
+      - name: segment_clicks
+        expr: CLICKS
+        description: Clicks for this audience segment
+        default_aggregation: sum
+      - name: segment_conversions
+        expr: CONVERSIONS
+        description: Conversions for this audience segment
+        default_aggregation: sum
+      - name: segment_spend
+        expr: SPEND
+        description: Spend for this audience segment in USD
+        default_aggregation: sum
+      - name: segment_revenue
+        expr: REVENUE
+        description: Revenue for this audience segment in USD
+        default_aggregation: sum
+      - name: segment_roas
+        expr: REVENUE / NULLIF(SPEND, 0)
+        description: ROAS for this audience segment
+        default_aggregation: avg
+
+verified_queries:
+  - name: spend_by_platform
+    question: What is total spend by platform?
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT PLATFORM, SUM(SPEND) AS TOTAL_SPEND, SUM(REVENUE) AS TOTAL_REVENUE, ROUND(SUM(REVENUE)/NULLIF(SUM(SPEND),0),2) AS ROAS FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_CAMPAIGN_FACTS GROUP BY PLATFORM ORDER BY TOTAL_SPEND DESC"
+  - name: best_roas_campaigns
+    question: Which campaigns have the best ROAS?
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT ACCOUNT_NAME, CAMPAIGN_NAME, PLATFORM, SUM(SPEND) AS TOTAL_SPEND, SUM(REVENUE) AS TOTAL_REVENUE, ROUND(SUM(REVENUE)/NULLIF(SUM(SPEND),0),2) AS ROAS FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_CAMPAIGN_FACTS GROUP BY ACCOUNT_NAME, CAMPAIGN_NAME, PLATFORM ORDER BY ROAS DESC LIMIT 10"
+  - name: spend_by_account
+    question: What is the spend breakdown by account?
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT ACCOUNT_NAME, COUNT(DISTINCT CAMPAIGN_NAME) AS NUM_CAMPAIGNS, SUM(SPEND) AS TOTAL_SPEND, SUM(REVENUE) AS TOTAL_REVENUE, ROUND(SUM(REVENUE)/NULLIF(SUM(SPEND),0),2) AS ROAS FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_CAMPAIGN_FACTS GROUP BY ACCOUNT_NAME ORDER BY TOTAL_SPEND DESC"
+  - name: best_audience_segments
+    question: Which audience segments perform best?
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT SEGMENT_TYPE, SEGMENT_VALUE, SUM(SPEND) AS TOTAL_SPEND, SUM(REVENUE) AS TOTAL_REVENUE, ROUND(SUM(REVENUE)/NULLIF(SUM(SPEND),0),2) AS ROAS FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_AUDIENCE_FACTS GROUP BY SEGMENT_TYPE, SEGMENT_VALUE ORDER BY ROAS DESC LIMIT 15"
+  - name: underperforming_campaigns
+    question: Which campaigns are underperforming?
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT ACCOUNT_NAME, CAMPAIGN_NAME, PLATFORM, ROAS, PERFORMANCE_TIER, RECOMMENDATION FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_CAMPAIGN_RECOMMENDATIONS WHERE PERFORMANCE_TIER IN ('UNDERPERFORMING', 'BELOW_AVERAGE') ORDER BY ROAS ASC"
+  - name: platform_comparison
+    question: Compare Meta vs TikTok performance
+    verified_at: 1753800000
+    verified_by: lionsgate_analytics
+    sql: "SELECT PLATFORM, COUNT(DISTINCT CAMPAIGN_NAME) AS CAMPAIGNS, SUM(SPEND) AS TOTAL_SPEND, SUM(REVENUE) AS TOTAL_REVENUE, ROUND(SUM(REVENUE)/NULLIF(SUM(SPEND),0),2) AS ROAS, ROUND(SUM(CLICKS)/NULLIF(SUM(IMPRESSIONS),0)*100,2) AS CTR_PCT, SUM(CONVERSIONS) AS TOTAL_CONVERSIONS FROM SUMAN_LIONSGATE_CAMPAIGNS_DB.CAMPAIGN_ANALYTICS.VW_CAMPAIGN_FACTS WHERE PLATFORM IN ('META','TIKTOK') GROUP BY PLATFORM"
